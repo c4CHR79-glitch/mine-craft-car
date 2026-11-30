@@ -26,31 +26,26 @@ public class Rx7Model extends EntityModel<Rx7Entity> {
     public static TexturedModelData getTexturedModelData() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData body = root.addChild("body", ModelPartBuilder.create()
-                // Low, long FC coupe shell, front/rear fascias and widened Pandem-style arches.
+        root.addChild("body", ModelPartBuilder.create()
                 .uv(0, 0).cuboid(-13, -5, -24, 26, 5, 48, Dilation.NONE)
                 .uv(0, 0).cuboid(-10, -8, -14, 20, 3, 28, Dilation.NONE)
                 .uv(0, 0).cuboid(-15, -4, -24, 30, 3, 4, Dilation.NONE)
                 .uv(0, 0).cuboid(-15, -4, 20, 30, 3, 4, Dilation.NONE)
-                // Cabin, windscreen, rear glass and dark side windows.
                 .uv(64, 0).cuboid(-9, -13, -10, 18, 2, 2, Dilation.NONE)
                 .uv(64, 0).cuboid(-8, -13, 8, 16, 2, 2, Dilation.NONE)
                 .uv(64, 0).cuboid(-9, -12, -8, 2, 6, 16, Dilation.NONE)
                 .uv(64, 0).cuboid(7, -12, -8, 2, 6, 16, Dilation.NONE)
                 .uv(0, 0).cuboid(-9, -13, -9, 18, 2, 18, Dilation.NONE)
-                // White fender flares over wide-set wheels, side skirts and diffuser.
                 .uv(0, 0).cuboid(-16, -5, -19, 3, 3, 12, Dilation.NONE)
                 .uv(0, 0).cuboid(13, -5, -19, 3, 3, 12, Dilation.NONE)
                 .uv(0, 0).cuboid(-16, -5, 7, 3, 3, 12, Dilation.NONE)
                 .uv(0, 0).cuboid(13, -5, 7, 3, 3, 12, Dilation.NONE)
                 .uv(74, 74).cuboid(-15, -2, -9, 30, 2, 18, Dilation.NONE)
                 .uv(0, 0).cuboid(-12, -2, 21, 24, 2, 4, Dilation.NONE)
-                // Four chunky tires and metallic wheel-face UVs.
                 .uv(0, 100).cuboid(-17, -4, -17, 4, 9, 8, Dilation.NONE)
                 .uv(0, 100).cuboid(13, -4, -17, 4, 9, 8, Dilation.NONE)
                 .uv(0, 100).cuboid(-17, -4, 9, 4, 9, 8, Dilation.NONE)
                 .uv(0, 100).cuboid(13, -4, 9, 4, 9, 8, Dilation.NONE)
-                // Pop-up headlamp housings, amber markers, tail lights and twin exhausts.
                 .uv(120, 0).cuboid(-10, -6, -23, 7, 1, 2, Dilation.NONE)
                 .uv(120, 0).cuboid(3, -6, -23, 7, 1, 2, Dilation.NONE)
                 .uv(120, 16).cuboid(-13, -5, -23, 2, 1, 2, Dilation.NONE)
@@ -59,7 +54,6 @@ public class Rx7Model extends EntityModel<Rx7Entity> {
                 .uv(120, 32).cuboid(4, -5, 23, 8, 2, 1, Dilation.NONE)
                 .uv(120, 48).cuboid(-8, -2, 23, 2, 2, 3, Dilation.NONE)
                 .uv(120, 48).cuboid(6, -2, 23, 2, 2, 3, Dilation.NONE)
-                // Mirrors and a broad, raised rear wing.
                 .uv(0, 0).cuboid(-12, -9, -8, 3, 2, 3, Dilation.NONE)
                 .uv(0, 0).cuboid(9, -9, -8, 3, 2, 3, Dilation.NONE)
                 .uv(0, 0).cuboid(-14, -10, 17, 2, 4, 2, Dilation.NONE)
@@ -72,7 +66,6 @@ public class Rx7Model extends EntityModel<Rx7Entity> {
     @Override
     public void setAngles(Rx7Entity entity, float limbAngle, float limbDistance, float animationProgress,
                           float headYaw, float headPitch) {
-        // Heading is applied once by the renderer; applying it here would double-rotate the car.
     }
 
     @Override

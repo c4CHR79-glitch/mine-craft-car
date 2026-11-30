@@ -24,7 +24,6 @@ public class Rx7Renderer extends EntityRenderer<Rx7Entity> {
     public void render(Rx7Entity entity, float yaw, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertexConsumers, int light) {
         matrices.push();
-        // The entity's collision box is roughly two blocks wide; scale the detailed car to match.
         matrices.scale(0.78f, 0.78f, 0.78f);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - entity.getYaw(tickDelta)));
         model.setAngles(entity, 0, 0, entity.age + tickDelta, 0, 0);

@@ -63,11 +63,9 @@ public class Rx7Entity extends Entity {
         if (this.getFirstPassenger() instanceof PlayerEntity driver) {
             float throttle = MathHelper.clamp(driver.forwardSpeed, -1.0f, 1.0f);
             float steering = MathHelper.clamp(driver.sidewaysSpeed, -1.0f, 1.0f);
-            double speed = Math.sqrt(vx * vx + vz * vz);
-            double signedSpeed = (vx * -Math.sin(Math.toRadians(this.getYaw()))
-                    + vz * Math.cos(Math.toRadians(this.getYaw())));
+            double signedSpeed = vx * -Math.sin(Math.toRadians(this.getYaw()))
+                    + vz * Math.cos(Math.toRadians(this.getYaw()));
 
-            // Steering tightens at low speed and reverses naturally while backing up.
             if (Math.abs(signedSpeed) > 0.004 && Math.abs(steering) > 0.01f) {
                 float steeringScale = (float) MathHelper.clamp(Math.abs(signedSpeed) / 0.12, 0.25, 1.0);
                 this.setYaw(this.getYaw() - steering * steeringScale * (signedSpeed < 0 ? -1.0f : 1.0f) * 2.4f);
@@ -80,7 +78,6 @@ public class Rx7Entity extends Entity {
                 }
                 signedSpeed = MathHelper.clamp(signedSpeed, -MAX_REVERSE_SPEED, MAX_FORWARD_SPEED);
             } else {
-                // Letting go of W/S coasts; brake gently toward a stop.
                 signedSpeed *= BRAKE_FACTOR;
             }
 
@@ -98,8 +95,8 @@ public class Rx7Entity extends Entity {
         this.setVelocity(vx, vy, vz);
         this.move(MovementType.SELF, this.getVelocity());
 
-        // Reduce speed against block collisions rather than allowing the car to slide through them.
-        if (this.horizontalCollision) this.setVelocity(this.getVelocity().x * 0.35, this.getVelocity().y,
-                this.getVelocity().z * 0.35);
+        if (this.horizontalCollision) {
+            this.setVelocity(this.getVelocity().x * 0.35, this.getVelocity().y, this.getVelocity().z * 0.35);
+        }
     }
 }
