@@ -1,11 +1,8 @@
 package dev.c4chr79.rx7sakura.entity;
 
-import net.minecraft.entity.DataTracker;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MovementType;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
@@ -14,15 +11,14 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-/** Rideable car with synchronized headlights and gradual acceleration. */
+/** Rideable RX-7 with progressive acceleration, steering, drift and headlights. */
 public class Rx7Entity extends Entity {
-    private static final TrackedData<Boolean> HEADLIGHTS_ON =
-            DataTracker.registerData(Rx7Entity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final double MAX_FORWARD_SPEED = 0.34;
     private static final double MAX_REVERSE_SPEED = 0.16;
     private static final double ACCELERATION = 0.012;
     private static final double COAST = 0.985;
     private static final double BRAKE = 0.90;
+    private boolean headlightsOn;
 
     public Rx7Entity(EntityType<? extends Rx7Entity> type, World world) {
         super(type, world);
@@ -30,21 +26,20 @@ public class Rx7Entity extends Entity {
 
     @Override
     protected void initDataTracker() {
-        this.dataTracker.startTracking(HEADLIGHTS_ON, false);
     }
 
     public boolean areHeadlightsOn() {
-        return this.dataTracker.get(HEADLIGHTS_ON);
+        return headlightsOn;
     }
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.dataTracker.set(HEADLIGHTS_ON, nbt.getBoolean("HeadlightsOn"));
+        headlightsOn = nbt.getBoolean("HeadlightsOn");
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putBoolean("HeadlightsOn", this.areHeadlightsOn());
+        nbt.putBoolean("HeadlightsOn", headlightsOn);
     }
 
     @Override
@@ -52,9 +47,8 @@ public class Rx7Entity extends Entity {
         if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
         if (this.getWorld().isClient) return ActionResult.SUCCESS;
         if (player.isSneaking()) {
-            boolean on = !this.areHeadlightsOn();
-            this.dataTracker.set(HEADLIGHTS_ON, on);
-            player.sendMessage(Text.literal(on ? "§ePhares allumés" : "§7Phares éteints"), true);
+            headlightsOn = !headlightsOn;
+            player.sendMessage(Text.literal(headlightsOn ? "§ePhares allumés" : "§7Phares éteints"), true);
         } else if (!player.hasVehicle()) {
             player.startRiding(this);
         }
@@ -79,31 +73,43 @@ public class Rx7Entity extends Entity {
         double vx = getVelocity().x;
         double vz = getVelocity().z;
         double yawRadians = Math.toRadians(getYaw());
-        double speed = vx * -Math.sin(yawRadians) + vz * Math.cos(yawRadians);
+        double forwardSpeed = vx * -Math.sin(yawRadians) + vz * Math.cos(yawRadians);
+        boolean drifting = false;
 
         if (getFirstPassenger() instanceof PlayerEntity driver) {
             float throttle = MathHelper.clamp(driver.forwardSpeed, -1.0f, 1.0f);
             float steering = MathHelper.clamp(driver.sidewaysSpeed, -1.0f, 1.0f);
+            drifting = driver.isSprinting() && Math.abs(steering) > 0.15f && Math.abs(forwardSpeed) > 0.055;
 
-            // W accelerates, S brakes/reverses; releasing both lets the car coast gradually.
             if (Math.abs(throttle) > 0.01f) {
-                if (Math.signum(speed) != Math.signum(throttle) && Math.abs(speed) > 0.02) {
-                    speed *= BRAKE;
+                if (Math.signum(forwardSpeed) != Math.signum(throttle) && Math.abs(forwardSpeed) > 0.02) {
+                    forwardSpeed *= BRAKE;
                 } else {
-                    speed += throttle * ACCELERATION;
+                    forwardSpeed += throttle * ACCELERATION;
                 }
-                speed = MathHelper.clamp(speed, -MAX_REVERSE_SPEED, MAX_FORWARD_SPEED);
+                forwardSpeed = MathHelper.clamp(forwardSpeed, -MAX_REVERSE_SPEED, MAX_FORWARD_SPEED);
             } else {
-                speed *= COAST;
+                forwardSpeed *= COAST;
             }
 
-            if (Math.abs(speed) > 0.003 && Math.abs(steering) > 0.01f) {
-                float steeringScale = (float) MathHelper.clamp(Math.abs(speed) / 0.12, 0.25, 1.0);
-                setYaw(getYaw() - steering * steeringScale * (speed < 0 ? -1.0f : 1.0f) * 2.4f);
+            if (Math.abs(forwardSpeed) > 0.003 && Math.abs(steering) > 0.01f) {
+                float steeringScale = (float) MathHelper.clamp(Math.abs(forwardSpeed) / 0.12, 0.25, 1.0);
+                float turnRate = drifting ? 4.2f : 2.4f;
+                setYaw(getYaw() - steering * steeringScale * (forwardSpeed < 0 ? -1.0f : 1.0f) * turnRate);
             }
+
             yawRadians = Math.toRadians(getYaw());
-            vx = -Math.sin(yawRadians) * speed;
-            vz = Math.cos(yawRadians) * speed;
+            double forwardX = -Math.sin(yawRadians) * forwardSpeed;
+            double forwardZ = Math.cos(yawRadians) * forwardSpeed;
+            if (drifting) {
+                // Handbrake drift: retain a portion of the previous sideways momentum.
+                double grip = 0.72;
+                vx = forwardX * (1.0 - grip) + vx * grip;
+                vz = forwardZ * (1.0 - grip) + vz * grip;
+            } else {
+                vx = forwardX;
+                vz = forwardZ;
+            }
         } else {
             vx *= COAST;
             vz *= COAST;
