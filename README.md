@@ -1,19 +1,17 @@
 # RX-7 FC Sakura (Fabric)
 
-Prototype Fabric **RX-7 FC Sakura** : une voiture inspirée de la Mazda RX-7 FC, avec une silhouette de coupé, carrosserie blanche, kit large et décoration sakura.
+Prototype Fabric **RX-7 FC Sakura** : coupé blanc nacré, kit large, motif sakura et jantes inspirées des BBS.
 
-## Configuration
-- Minecraft Java **1.20.1**
-- Fabric Loader **0.15.11+**
-- Fabric API **0.92.2+1.20.1**
-- Java **17**
+## Version et compilation
+- Minecraft Java **1.20.1**, Fabric Loader **0.15.11+**, Fabric API **0.92.2+1.20.1**, Java **17**.
+- Lance `gradle build`. Le PNG est généré automatiquement et inclus dans le JAR.
 
-## Compilation
-Installe Java 17 et Gradle, puis lance `gradle build`. Le build génère automatiquement une vraie texture PNG (`assets/rx7sakura/textures/entity/rx7.png`) dans `build/generated/rx7-textures` et l'inclut dans le JAR : peinture blanche, motifs de sakura pixel-art et détails de jantes inspirés des BBS. Aucun outil d'image externe n'est requis.
+## Conduite
+En créatif, prends l'œuf **RX7 Sakura Spawn Egg**, pose la voiture et fais clic droit pour monter. Utilise **W/S** pour accélérer/reculer et **A/D** pour tourner. La conduite inclut accélération progressive, vitesse arrière limitée, inertie/freinage et ralentissement lors des collisions.
 
-## Dans le jeu
-En créatif, cherche **RX7 Sakura Spawn Egg** dans l'onglet Outils. Pose la voiture puis fais clic droit dessus pour monter. Les touches de déplacement contrôlent l'accélération et la direction.
+## Aspect visuel
+Le modèle ajoute vitrage bleu, reflets peints dans la texture, élargisseurs d'ailes, bas de caisse, phares, feux arrière, rétroviseurs, échappements et aileron. La texture générée comporte une peinture blanche brillante, des bandes simulant un reflet de clearcoat, des branches de sakura pixel-art et des jantes argentées inspirées du style BBS.
 
-La texture et le modèle sont un prototype low-poly; les logos et dessins détaillés peuvent être affinés avec un éditeur de modèles/texture Minecraft.
+Minecraft vanilla ne fournit pas de matériau spéculaire/ray tracing pour cette entité : les reflets sont donc simulés dans la texture et ne changent pas dynamiquement selon l'environnement. Pour un rendu vraiment photoréaliste, il faudrait un modèle 3D haute résolution et un shader/mod compatible.
 
 > Mod indépendant, non affilié à Mazda ou Pandem. Les noms de marques décrivent uniquement l'inspiration visuelle.

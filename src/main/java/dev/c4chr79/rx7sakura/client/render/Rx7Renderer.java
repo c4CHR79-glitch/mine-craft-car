@@ -17,12 +17,15 @@ public class Rx7Renderer extends EntityRenderer<Rx7Entity> {
     public Rx7Renderer(EntityRendererFactory.Context context) {
         super(context);
         this.model = new Rx7Model(context.getPart(Rx7Model.LAYER));
+        this.shadowRadius = 0.9f;
     }
 
     @Override
     public void render(Rx7Entity entity, float yaw, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertexConsumers, int light) {
         matrices.push();
+        // The entity's collision box is roughly two blocks wide; scale the detailed car to match.
+        matrices.scale(0.78f, 0.78f, 0.78f);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - entity.getYaw(tickDelta)));
         model.setAngles(entity, 0, 0, entity.age + tickDelta, 0, 0);
         model.render(matrices, vertexConsumers.getBuffer(model.getLayer(TEXTURE)), light,

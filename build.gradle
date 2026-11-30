@@ -1,28 +1,4 @@
-plugins {
-    id 'fabric-loom' version '1.6-SNAPSHOT'
-    id 'maven-publish'
-}
-
-version = project.mod_version
-group = project.maven_group
-
-base {
-    archivesName = project.archives_base_name
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-}
-
-// Generate the pixel-art skin during the build so the game gets a real PNG
-// texture without requiring a third-party image library.
+// Replace the flat paint with gloss-like gradients, clearcoat streaks and more detailed wheel/sakura UVs.
 def generatedTextureDir = layout.buildDirectory.dir('generated/rx7-textures')
 sourceSets.main.resources.srcDir(generatedTextureDir)
 tasks.register('generateRx7Texture') {
@@ -32,55 +8,72 @@ tasks.register('generateRx7Texture') {
         output.parentFile.mkdirs()
         def image = new java.awt.image.BufferedImage(256, 128, java.awt.image.BufferedImage.TYPE_INT_ARGB)
         def g = image.createGraphics()
-        g.setColor(new java.awt.Color(248, 247, 244)); g.fillRect(0, 0, 256, 128)
-        // White paint panels, dark trim, and sakura-pink side graphics in the model atlas.
-        g.setColor(new java.awt.Color(223, 220, 218)); g.fillRect(0, 57, 256, 3)
-        g.setColor(new java.awt.Color(31, 31, 36)); g.fillRect(0, 61, 256, 12)
-        g.setColor(new java.awt.Color(236, 145, 183)); g.fillRect(0, 74, 256, 4)
-        g.setColor(new java.awt.Color(255, 214, 230)); g.fillRect(0, 78, 256, 2)
-        // Pixel-art cherry blossoms, clustered along the lower side-skirt band.
-        def petal = new java.awt.Color(244, 157, 190)
-        def center = new java.awt.Color(255, 224, 139)
-        for (int x = 12; x < 250; x += 22) {
-            int y = 84 + ((x / 22) % 2) * 5
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+
+        // Glossy pearl-white body with a soft cool shadow and broad clearcoat reflection bands.
+        g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(255, 255, 255), 0, 58, new java.awt.Color(205, 211, 221)))
+        g.fillRect(0, 0, 256, 60)
+        g.setColor(new java.awt.Color(255, 255, 255, 220)); g.fillRect(0, 4, 256, 3)
+        g.setColor(new java.awt.Color(190, 219, 255, 120)); g.fillRect(0, 9, 256, 2)
+        g.setColor(new java.awt.Color(255, 255, 255, 170)); g.fillRect(0, 29, 256, 2)
+        g.setColor(new java.awt.Color(255, 255, 255, 100)); g.fillRect(0, 39, 256, 1)
+        g.setColor(new java.awt.Color(130, 140, 158, 200)); g.fillRect(0, 57, 256, 3)
+
+        // Deep blue-black glass UV patch with a diagonal sky reflection.
+        g.setPaint(new java.awt.GradientPaint(64, 0, new java.awt.Color(20, 39, 57), 128, 30, new java.awt.Color(100, 145, 169)))
+        g.fillRect(64, 0, 56, 32)
+        g.setColor(new java.awt.Color(215, 241, 255, 190)); g.fillRect(69, 4, 45, 2)
+        g.setColor(new java.awt.Color(166, 211, 236, 150)); g.fillRect(74, 10, 39, 1)
+
+        // Dark trim and side graphic with cherry-blossom branches/petals.
+        g.setColor(new java.awt.Color(24, 26, 31)); g.fillRect(0, 61, 256, 11)
+        g.setPaint(new java.awt.GradientPaint(0, 73, new java.awt.Color(246, 180, 207), 0, 97, new java.awt.Color(176, 75, 120)))
+        g.fillRect(0, 73, 256, 25)
+        g.setColor(new java.awt.Color(255, 226, 238)); g.fillRect(0, 73, 256, 2)
+        g.setColor(new java.awt.Color(105, 117, 86))
+        for (int x = 0; x < 256; x += 2) {
+            int y = 93 - (int)(5 * Math.sin(x / 19.0))
+            g.fillRect(x, y, 2, 1)
+        }
+        def petal = new java.awt.Color(255, 224, 238)
+        def petalShade = new java.awt.Color(231, 110, 162)
+        def center = new java.awt.Color(255, 224, 133)
+        for (int x = 10; x < 250; x += 21) {
+            int y = 79 + ((x / 21) % 2) * 7
+            g.setColor(petalShade)
+            g.fillOval(x, y + 3, 7, 7); g.fillOval(x + 5, y + 3, 7, 7)
             g.setColor(petal)
-            g.fillRect(x + 3, y, 4, 4); g.fillRect(x + 3, y + 8, 4, 4)
-            g.fillRect(x - 1, y + 4, 4, 4); g.fillRect(x + 7, y + 4, 4, 4)
-            g.setColor(center); g.fillRect(x + 3, y + 4, 4, 4)
-            g.setColor(new java.awt.Color(115, 153, 111))
-            g.fillRect(x + 10, y + 12, 8, 2); g.fillRect(x + 17, y + 10, 2, 4)
+            g.fillOval(x + 2, y, 7, 7); g.fillOval(x + 2, y + 6, 7, 7)
+            g.fillOval(x - 2, y + 3, 7, 7); g.fillOval(x + 6, y + 3, 7, 7)
+            g.setColor(center); g.fillOval(x + 3, y + 4, 3, 3)
+            g.setColor(new java.awt.Color(103, 137, 92))
+            g.drawLine(x + 8, y + 11, x + 17, y + 8)
+            g.drawLine(x + 13, y + 9, x + 14, y + 5)
         }
-        // Metallic BBS-style wheel-face swatches for the wheel UV region.
-        g.setColor(new java.awt.Color(25, 25, 29)); g.fillRect(0, 100, 64, 28)
-        g.setColor(new java.awt.Color(190, 194, 198)); g.fillRect(4, 104, 20, 20)
-        g.setColor(new java.awt.Color(70, 73, 78)); g.drawOval(6, 106, 16, 16)
-        g.setColor(new java.awt.Color(230, 232, 234))
-        for (int a = 0; a < 8; a++) {
-            double angle = a * Math.PI / 4.0
+
+        // Rubber tire UV, polished silver BBS-inspired mesh spokes, hub and bolts.
+        g.setColor(new java.awt.Color(20, 21, 24)); g.fillRect(0, 100, 64, 28)
+        g.setPaint(new java.awt.GradientPaint(4, 104, new java.awt.Color(240, 242, 245), 24, 124, new java.awt.Color(101, 108, 117)))
+        g.fillOval(4, 104, 20, 20)
+        g.setColor(new java.awt.Color(49, 53, 60)); g.drawOval(5, 105, 18, 18)
+        g.setColor(new java.awt.Color(226, 230, 235))
+        for (int a = 0; a < 10; a++) {
+            double angle = a * Math.PI / 5.0
             int x1 = 14 + (int)(Math.cos(angle) * 3), y1 = 114 + (int)(Math.sin(angle) * 3)
-            int x2 = 14 + (int)(Math.cos(angle) * 7), y2 = 114 + (int)(Math.sin(angle) * 7)
+            int x2 = 14 + (int)(Math.cos(angle) * 8), y2 = 114 + (int)(Math.sin(angle) * 8)
             g.drawLine(x1, y1, x2, y2)
+            g.setColor(new java.awt.Color(150, 155, 163)); g.fillOval(14 + (int)(Math.cos(angle) * 5), 114 + (int)(Math.sin(angle) * 5), 1, 1)
+            g.setColor(new java.awt.Color(226, 230, 235))
         }
-        g.setColor(new java.awt.Color(190, 194, 198)); g.fillOval(12, 112, 4, 4)
+        g.setColor(new java.awt.Color(204, 209, 216)); g.fillOval(11, 111, 6, 6)
+
+        // Lamp patches and metallic aero trim.
+        g.setColor(new java.awt.Color(255, 250, 221)); g.fillRect(120, 0, 24, 14)
+        g.setColor(new java.awt.Color(255, 164, 64)); g.fillRect(120, 16, 24, 12)
+        g.setColor(new java.awt.Color(223, 50, 59)); g.fillRect(120, 32, 24, 12)
+        g.setColor(new java.awt.Color(168, 177, 190)); g.fillRect(120, 48, 24, 12)
         g.dispose()
         javax.imageio.ImageIO.write(image, 'png', output)
     }
 }
 tasks.named('processResources') { dependsOn tasks.named('generateRx7Texture') }
-
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') {
-        expand 'version': project.version
-    }
-}
-
-java {
-    withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-tasks.withType(JavaCompile).configureEach {
-    it.options.release = 17
-}
