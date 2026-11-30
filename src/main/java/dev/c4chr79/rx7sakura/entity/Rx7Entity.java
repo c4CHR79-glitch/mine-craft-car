@@ -1,8 +1,12 @@
 package dev.c4chr79.rx7sakura.entity;
 
+import net.minecraft.entity.DataTracked;
+import net.minecraft.entity.DataTracker;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MovementType;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.ActionResult;
@@ -10,8 +14,10 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-/** Server-authoritative rideable car with acceleration, reverse, steering and rolling resistance. */
+/** Server-authoritative rideable car with a synchronized headlight switch. */
 public class Rx7Entity extends Entity {
+    private static final TrackedData<Boolean> HEADLIGHTS_ON =
+            DataTracker.registerData(Rx7Entity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final double MAX_FORWARD_SPEED = 0.34;
     private static final double MAX_REVERSE_SPEED = 0.16;
     private static final double ACCELERATION = 0.018;
@@ -24,20 +30,36 @@ public class Rx7Entity extends Entity {
 
     @Override
     protected void initDataTracker() {
+        this.dataTracker.startTracking(HEADLIGHTS_ON, false);
+    }
+
+    public boolean areHeadlightsOn() {
+        return this.dataTracker.get(HEADLIGHTS_ON);
     }
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
+        this.dataTracker.set(HEADLIGHTS_ON, nbt.getBoolean("HeadlightsOn"));
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
+        nbt.putBoolean("HeadlightsOn", this.areHeadlightsOn());
     }
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
+        if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
         if (this.getWorld().isClient) return ActionResult.SUCCESS;
-        if (!player.hasVehicle()) player.startRiding(this);
+
+        if (player.isSneaking()) {
+            boolean enabled = !this.areHeadlightsOn();
+            this.dataTracker.set(HEADLIGHTS_ON, enabled);
+            player.sendMessage(net.minecraft.text.Text.literal(
+                    enabled ? "§ePhares allumés" : "§7Phares éteints"), true);
+        } else if (!player.hasVehicle()) {
+            player.startRiding(this);
+        }
         return ActionResult.CONSUME;
     }
 

@@ -3,6 +3,7 @@ package dev.c4chr79.rx7sakura.client.render;
 import dev.c4chr79.rx7sakura.client.render.model.Rx7Model;
 import dev.c4chr79.rx7sakura.entity.Rx7Entity;
 import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -29,6 +30,10 @@ public class Rx7Renderer extends EntityRenderer<Rx7Entity> {
         model.setAngles(entity, 0, 0, entity.age + tickDelta, 0, 0);
         model.render(matrices, vertexConsumers.getBuffer(model.getLayer(TEXTURE)), light,
                 OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+        if (entity.areHeadlightsOn()) {
+            model.renderHeadlamps(matrices, vertexConsumers.getBuffer(RenderLayer.getEyes(TEXTURE)),
+                    0x00F000F0, OverlayTexture.DEFAULT_UV);
+        }
         matrices.pop();
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
     }

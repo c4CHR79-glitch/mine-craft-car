@@ -18,9 +18,11 @@ import net.minecraft.client.util.math.MatrixStack;
 public class Rx7Model extends EntityModel<Rx7Entity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Rx7SakuraMod.id("rx7"), "main");
     private final ModelPart body;
+    private final ModelPart headlamps;
 
     public Rx7Model(ModelPart root) {
         this.body = root.getChild("body");
+        this.headlamps = root.getChild("headlamps");
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -46,8 +48,6 @@ public class Rx7Model extends EntityModel<Rx7Entity> {
                 .uv(0, 100).cuboid(13, -4, -17, 4, 9, 8, Dilation.NONE)
                 .uv(0, 100).cuboid(-17, -4, 9, 4, 9, 8, Dilation.NONE)
                 .uv(0, 100).cuboid(13, -4, 9, 4, 9, 8, Dilation.NONE)
-                .uv(120, 0).cuboid(-10, -6, -23, 7, 1, 2, Dilation.NONE)
-                .uv(120, 0).cuboid(3, -6, -23, 7, 1, 2, Dilation.NONE)
                 .uv(120, 16).cuboid(-13, -5, -23, 2, 1, 2, Dilation.NONE)
                 .uv(120, 16).cuboid(11, -5, -23, 2, 1, 2, Dilation.NONE)
                 .uv(120, 32).cuboid(-12, -5, 23, 8, 2, 1, Dilation.NONE)
@@ -60,7 +60,17 @@ public class Rx7Model extends EntityModel<Rx7Entity> {
                 .uv(0, 0).cuboid(12, -10, 17, 2, 4, 2, Dilation.NONE)
                 .uv(0, 0).cuboid(-16, -7, 16, 32, 2, 8, Dilation.NONE),
                 ModelTransform.pivot(0, 20, 0));
+
+        // Separate render part: only the two pop-up lamps are rendered full-bright when switched on.
+        root.addChild("headlamps", ModelPartBuilder.create()
+                        .uv(120, 0).cuboid(-10, -6, -23, 7, 1, 2, Dilation.NONE)
+                        .uv(120, 0).cuboid(3, -6, -23, 7, 1, 2, Dilation.NONE),
+                ModelTransform.pivot(0, 20, 0));
         return TexturedModelData.of(data, 256, 128);
+    }
+
+    public void renderHeadlamps(MatrixStack matrices, VertexConsumer vertices, int light, int overlay) {
+        this.headlamps.render(matrices, vertices, light, overlay);
     }
 
     @Override
