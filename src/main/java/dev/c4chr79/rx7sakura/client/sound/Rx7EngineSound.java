@@ -4,20 +4,18 @@ import dev.c4chr79.rx7sakura.entity.Rx7Entity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.MovingSoundInstance;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Identifier;
 
-/** Looping nearby engine rumble; pitch rises with the car's speed. */
+/** True-looped engine sample from deep-car-engine-rumble-c6ad3a0b.wav. */
 public class Rx7EngineSound extends MovingSoundInstance {
+    public static final Identifier ENGINE_ID = new Identifier("rx7sakura", "rx7_engine");
     private final Rx7Entity car;
 
     public Rx7EngineSound(Rx7Entity car) {
-        super(SoundEvents.ENTITY_MINECART_RIDING, SoundCategory.NEUTRAL,
-                net.minecraft.util.math.random.Random.create());
+        super(ENGINE_ID, SoundCategory.NEUTRAL, net.minecraft.util.math.random.Random.create());
         this.car = car;
         this.repeat = true;
         this.repeatDelay = 0;
-        this.volume = 0.32f;
         this.attenuationType = AttenuationType.LINEAR;
     }
 
@@ -32,16 +30,17 @@ public class Rx7EngineSound extends MovingSoundInstance {
         this.x = car.getX();
         this.y = car.getY();
         this.z = car.getZ();
+
         double distance = client.player.squaredDistanceTo(car);
-        if (distance > 20.0 * 20.0) {
-            this.setDone();
+        if (distance > 24.0 * 24.0) {
+            this.volume = 0.0f;
             return;
         }
 
-        double speed = Math.sqrt(car.getVelocity().x * car.getVelocity().x
+        double horizontalSpeed = Math.sqrt(car.getVelocity().x * car.getVelocity().x
                 + car.getVelocity().z * car.getVelocity().z);
-        float speedFactor = (float) MathHelper.clamp(speed / 0.34, 0.0, 1.0);
-        this.pitch = 0.72f + speedFactor * 0.85f;
-        this.volume = 0.20f + speedFactor * 0.42f;
+        float speedFactor = (float) Math.max(0.08, Math.min(1.0, horizontalSpeed / 0.34));
+        this.pitch = 0.78f + speedFactor * 0.55f;
+        this.volume = 0.28f + speedFactor * 0.55f;
     }
 }
