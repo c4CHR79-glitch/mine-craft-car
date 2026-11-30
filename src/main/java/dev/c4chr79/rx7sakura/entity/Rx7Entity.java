@@ -28,6 +28,11 @@ public class Rx7Entity extends Entity {
     protected void initDataTracker() {
     }
 
+    /** Converts Minecraft blocks/tick to km/h (1 block/tick = 72 km/h). */
+    public double getSpeedKmh() {
+        return Math.sqrt(getVelocity().x * getVelocity().x + getVelocity().z * getVelocity().z) * 72.0;
+    }
+
     public boolean areHeadlightsOn() {
         return headlightsOn;
     }
@@ -77,6 +82,7 @@ public class Rx7Entity extends Entity {
         boolean drifting = false;
 
         if (getFirstPassenger() instanceof PlayerEntity driver) {
+            // Vehicle input: W accelerates, S brakes/reverses, A/D steer, sprint acts as handbrake.
             float throttle = MathHelper.clamp(driver.forwardSpeed, -1.0f, 1.0f);
             float steering = MathHelper.clamp(driver.sidewaysSpeed, -1.0f, 1.0f);
             drifting = driver.isSprinting() && Math.abs(steering) > 0.15f && Math.abs(forwardSpeed) > 0.055;
@@ -102,7 +108,6 @@ public class Rx7Entity extends Entity {
             double forwardX = -Math.sin(yawRadians) * forwardSpeed;
             double forwardZ = Math.cos(yawRadians) * forwardSpeed;
             if (drifting) {
-                // Handbrake drift: retain a portion of the previous sideways momentum.
                 double grip = 0.72;
                 vx = forwardX * (1.0 - grip) + vx * grip;
                 vz = forwardZ * (1.0 - grip) + vz * grip;
