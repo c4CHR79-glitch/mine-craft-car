@@ -2,6 +2,7 @@ package dev.c4chr79.rx7sakura.entity;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.ActionResult;
@@ -12,7 +13,6 @@ import net.minecraft.world.World;
 public class Rx7Entity extends Entity {
     public Rx7Entity(EntityType<? extends Rx7Entity> type, World world) {
         super(type, world);
-        this.set noGravity(false);
     }
 
     @Override
@@ -42,8 +42,7 @@ public class Rx7Entity extends Entity {
     @Override
     protected void updatePassengerPosition(Entity passenger, PositionUpdater updater) {
         if (this.hasPassenger(passenger)) {
-            double seatY = this.getY() + 0.9;
-            updater.accept(passenger, this.getX(), seatY, this.getZ());
+            updater.accept(passenger, this.getX(), this.getY() + 0.9, this.getZ());
         }
     }
 
@@ -66,8 +65,9 @@ public class Rx7Entity extends Entity {
         } else {
             this.setVelocity(this.getVelocity().multiply(0.8, 1.0, 0.8));
         }
+
         if (!this.hasNoGravity()) this.setVelocity(this.getVelocity().add(0, -0.04, 0));
-        this.move(net.minecraft.entity.MovementType.SELF, this.getVelocity());
+        this.move(MovementType.SELF, this.getVelocity());
         if (this.isOnGround()) this.setVelocity(this.getVelocity().x, 0, this.getVelocity().z);
     }
 }

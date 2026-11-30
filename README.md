@@ -1,6 +1,6 @@
 # RX-7 FC Sakura (Fabric)
 
-Premier prototype du mod Fabric **RX-7 FC Sakura** : une voiture inspirée de la Mazda RX-7 FC, avec une silhouette de coupé, carrosserie blanche, kit large inspiré du Pandem, pneus/jantes et un spawn egg créatif.
+Prototype Fabric **RX-7 FC Sakura** : une voiture inspirée de la Mazda RX-7 FC, avec une silhouette de coupé, carrosserie blanche, kit large et décoration sakura.
 
 ## Configuration
 - Minecraft Java **1.20.1**
@@ -9,12 +9,11 @@ Premier prototype du mod Fabric **RX-7 FC Sakura** : une voiture inspirée de la
 - Java **17**
 
 ## Compilation
-Installe Java 17 et Gradle, puis lance `gradle build`. Le JAR sera créé dans `build/libs/`.
+Installe Java 17 et Gradle, puis lance `gradle build`. Le build génère automatiquement une vraie texture PNG (`assets/rx7sakura/textures/entity/rx7.png`) dans `build/generated/rx7-textures` et l'inclut dans le JAR : peinture blanche, motifs de sakura pixel-art et détails de jantes inspirés des BBS. Aucun outil d'image externe n'est requis.
 
 ## Dans le jeu
 En créatif, cherche **RX7 Sakura Spawn Egg** dans l'onglet Outils. Pose la voiture puis fais clic droit dessus pour monter. Les touches de déplacement contrôlent l'accélération et la direction.
 
-## État du prototype
-Le projet fournit l'entité conduisible, son enregistrement Fabric, le spawn egg et un modèle low-poly de coupé avec ailes et kit large. Il reste à ajouter la texture personnalisée finale pour les jantes BBS et les branches de sakura fleuries sur les côtés; le rendu actuel réutilise la texture vanilla de béton blanc.
+La texture et le modèle sont un prototype low-poly; les logos et dessins détaillés peuvent être affinés avec un éditeur de modèles/texture Minecraft.
 
-> Mod indépendant, non affilié à Mazda ou Pandem. Les noms de marques servent uniquement à décrire l'inspiration visuelle.
+> Mod indépendant, non affilié à Mazda ou Pandem. Les noms de marques décrivent uniquement l'inspiration visuelle.

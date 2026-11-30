@@ -21,6 +21,53 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+// Generate the pixel-art skin during the build so the game gets a real PNG
+// texture without requiring a third-party image library.
+def generatedTextureDir = layout.buildDirectory.dir('generated/rx7-textures')
+sourceSets.main.resources.srcDir(generatedTextureDir)
+tasks.register('generateRx7Texture') {
+    outputs.file(generatedTextureDir.map { it.file('assets/rx7sakura/textures/entity/rx7.png') })
+    doLast {
+        def output = generatedTextureDir.get().file('assets/rx7sakura/textures/entity/rx7.png').asFile
+        output.parentFile.mkdirs()
+        def image = new java.awt.image.BufferedImage(256, 128, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        def g = image.createGraphics()
+        g.setColor(new java.awt.Color(248, 247, 244)); g.fillRect(0, 0, 256, 128)
+        // White paint panels, dark trim, and sakura-pink side graphics in the model atlas.
+        g.setColor(new java.awt.Color(223, 220, 218)); g.fillRect(0, 57, 256, 3)
+        g.setColor(new java.awt.Color(31, 31, 36)); g.fillRect(0, 61, 256, 12)
+        g.setColor(new java.awt.Color(236, 145, 183)); g.fillRect(0, 74, 256, 4)
+        g.setColor(new java.awt.Color(255, 214, 230)); g.fillRect(0, 78, 256, 2)
+        // Pixel-art cherry blossoms, clustered along the lower side-skirt band.
+        def petal = new java.awt.Color(244, 157, 190)
+        def center = new java.awt.Color(255, 224, 139)
+        for (int x = 12; x < 250; x += 22) {
+            int y = 84 + ((x / 22) % 2) * 5
+            g.setColor(petal)
+            g.fillRect(x + 3, y, 4, 4); g.fillRect(x + 3, y + 8, 4, 4)
+            g.fillRect(x - 1, y + 4, 4, 4); g.fillRect(x + 7, y + 4, 4, 4)
+            g.setColor(center); g.fillRect(x + 3, y + 4, 4, 4)
+            g.setColor(new java.awt.Color(115, 153, 111))
+            g.fillRect(x + 10, y + 12, 8, 2); g.fillRect(x + 17, y + 10, 2, 4)
+        }
+        // Metallic BBS-style wheel-face swatches for the wheel UV region.
+        g.setColor(new java.awt.Color(25, 25, 29)); g.fillRect(0, 100, 64, 28)
+        g.setColor(new java.awt.Color(190, 194, 198)); g.fillRect(4, 104, 20, 20)
+        g.setColor(new java.awt.Color(70, 73, 78)); g.drawOval(6, 106, 16, 16)
+        g.setColor(new java.awt.Color(230, 232, 234))
+        for (int a = 0; a < 8; a++) {
+            double angle = a * Math.PI / 4.0
+            int x1 = 14 + (int)(Math.cos(angle) * 3), y1 = 114 + (int)(Math.sin(angle) * 3)
+            int x2 = 14 + (int)(Math.cos(angle) * 7), y2 = 114 + (int)(Math.sin(angle) * 7)
+            g.drawLine(x1, y1, x2, y2)
+        }
+        g.setColor(new java.awt.Color(190, 194, 198)); g.fillOval(12, 112, 4, 4)
+        g.dispose()
+        javax.imageio.ImageIO.write(image, 'png', output)
+    }
+}
+tasks.named('processResources') { dependsOn tasks.named('generateRx7Texture') }
+
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {

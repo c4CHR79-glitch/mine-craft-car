@@ -1,17 +1,34 @@
 package dev.c4chr79.rx7sakura.client.render;
 
-import dev.c4chr79.rx7sakura.Rx7SakuraMod;
 import dev.c4chr79.rx7sakura.client.render.model.Rx7Model;
 import dev.c4chr79.rx7sakura.entity.Rx7Entity;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
 
-public class Rx7Renderer extends MobEntityRenderer<Rx7Entity, Rx7Model> {
-    private static final Identifier TEXTURE = new Identifier("minecraft", "textures/block/white_concrete.png");
+public class Rx7Renderer extends EntityRenderer<Rx7Entity> {
+    private static final Identifier TEXTURE = new Identifier("rx7sakura", "textures/entity/rx7.png");
+    private final Rx7Model model;
 
     public Rx7Renderer(EntityRendererFactory.Context context) {
-        super(context, new Rx7Model(context.getPart(Rx7Model.LAYER)), 0.45f);
+        super(context);
+        this.model = new Rx7Model(context.getPart(Rx7Model.LAYER));
+    }
+
+    @Override
+    public void render(Rx7Entity entity, float yaw, float tickDelta, MatrixStack matrices,
+                       VertexConsumerProvider vertexConsumers, int light) {
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - entity.getYaw(tickDelta)));
+        model.setAngles(entity, 0, 0, entity.age + tickDelta, 0, 0);
+        model.render(matrices, vertexConsumers.getBuffer(model.getLayer(TEXTURE)), light,
+                OverlayTexture.DEFAULT_UV, 1, 1, 1, 1);
+        matrices.pop();
+        super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
     }
 
     @Override
