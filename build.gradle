@@ -18,10 +18,11 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
 // Generate a detailed 256x128 glossy paint/sakura texture during builds.
+System.setProperty('java.awt.headless', 'true')
 def generatedTextureDir = layout.buildDirectory.dir('generated/rx7-textures')
 sourceSets.main.resources.srcDir(generatedTextureDir)
 tasks.register('generateRx7Texture') {
@@ -58,7 +59,7 @@ tasks.register('generateRx7Texture') {
         def petalShade = new java.awt.Color(231, 110, 162)
         def center = new java.awt.Color(255, 224, 133)
         for (int x = 10; x < 250; x += 21) {
-            int y = 79 + ((x / 21) % 2) * 7
+            int y = 79 + (x.intdiv(21) % 2) * 7
             g.setColor(petalShade)
             g.fillOval(x, y + 3, 7, 7); g.fillOval(x + 5, y + 3, 7, 7)
             g.setColor(petal)
@@ -88,6 +89,7 @@ tasks.register('generateRx7Texture') {
     }
 }
 tasks.named('processResources') { dependsOn tasks.named('generateRx7Texture') }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn tasks.named('generateRx7Texture') }
 
 processResources {
     inputs.property 'version', project.version
@@ -104,4 +106,5 @@ java {
 
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 17
+    it.options.encoding = 'UTF-8'
 }
