@@ -1,10 +1,5 @@
-# Attribution du son
+# Attribution des ressources audio
 
-« Deep Car Engine Rumble » — BudgetPixel AI
-
-- Source : https://budgetpixel.com/sfx/deep-car-engine-rumble-c6ad3a0b
-- Licence : Creative Commons Attribution 4.0 (CC BY 4.0)
-- Fichier intégré : `deep-car-engine-rumble-c6ad3a0b.wav`
-- Attribution exigée : « Deep Car Engine Rumble » by BudgetPixel AI — CC BY 4.0
-
-Le fichier est intégré au mod sous `src/main/resources/assets/rx7sakura/sounds/engine/` lors de la publication.
+- « Deep Car Engine Rumble » par BudgetPixel AI : https://budgetpixel.com/sfx/deep-car-engine-rumble-c6ad3a0b — CC BY 4.0, crédit requis.
+- Les effets de balayage et de klaxon utilisent pour le moment des événements sonores vanilla de Minecraft. Aucun fichier audio tiers trouvé sur le web n'est embarqué par cette mise à jour.
+- Pistes candidates non intégrées : « Windshield Wiper Scrape » par BudgetPixel AI (https://budgetpixel.com/sfx/windshield-wiper-scrape-8d6fbee2, annoncé CC BY 4.0) et « honkhonk.wav » (https://freesound.org/people/Mihacappy/sounds/827215/). Vérifier la licence de l'asset Freesound et télécharger les fichiers avant toute redistribution.

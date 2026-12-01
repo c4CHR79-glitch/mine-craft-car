@@ -1,14 +1,9 @@
-# RX-7 FC Sakura (Fabric)
+# Fonctions ajoutées : essuie-glaces, klaxon et capot
 
-Minecraft Java 1.20.1, Fabric Loader 0.15.11+, Java 17.
+Les commandes V/H/K sont configurables dans Options > Contrôles, catégorie « RX-7 Sakura ».
 
-## Conduite et compteur
-Fais clic droit sur la voiture pour monter. **W** accélère, **S** freine puis recule, **A/D** dirigent. Un compteur **km/h** s'affiche en haut à gauche lorsque tu conduis; la vitesse est calculée depuis le déplacement réel du véhicule. Maintiens **Ctrl gauche** tout en tournant pour drifter.
+- **V** en conduisant : activer/désactiver les essuie-glaces. Leur balayage est animé et un son de balayage est joué.
+- **H** en conduisant : klaxon.
+- **K** près de la voiture, à pied : ouvrir/fermer le capot. Le compartiment moteur comporte bloc moteur, collecteurs, admission, batterie et ventilateur. Le ventilateur tourne lorsque la voiture est occupée ou se déplace.
 
-## Son et phares
-Le moteur utilise le son réel ajouté dans `assets/rx7sakura/sounds/engine/` et joue à proximité. Fais **Maj + clic droit** pour allumer/éteindre les phares.
-
-## Craft
-La recette de l'œuf de spawn est dans `src/main/resources/data/rx7sakura/recipes/rx7.json`.
-
-Crédits audio et licence : voir `ASSET_ATTRIBUTION.md`.
+Les sons actuellement joués pour les essuie-glaces et le klaxon sont des sons intégrés de Minecraft. Recherche de sons externes : [Windshield Wiper Scrape de BudgetPixel](https://budgetpixel.com/sfx/windshield-wiper-scrape-8d6fbee2), annoncé CC BY 4.0, et [honkhonk.wav de Freesound](https://freesound.org/people/Mihacappy/sounds/827215/). Les fichiers audio supplémentaires ne sont pas téléchargés/inclus; les licences individuelles doivent être vérifiées et les fichiers ajoutés avant leur redistribution. Les commandes et animations fonctionnent sans ces sons externes.
